@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập - Tạo bảng trong HTML</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#10B981', // Emerald 500 (Xanh học tập)
+                        secondary: '#F59E0B', // Amber 500 (Vàng)
+                        accent: '#047857', // Emerald 700
+                        bg_light: '#F0FDF4', // Green 50
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f3f4f6; overflow-x: hidden; }
+        
+        /* Animations */
+        .fade-in { animation: fadeIn 0.5s ease-in-out forwards; }
+        .slide-up { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .bounce-in { animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.26, 1.55) forwards; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); opacity: 1; }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #10B981; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #047857; }
+
+        /* Option Button Hover/Active styles */
+        .option-btn { transition: all 0.2s ease; border: 2px solid #e5e7eb; }
+        .option-btn:hover:not(.selected) { border-color: #34D399; background-color: #ECFDF5; transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .option-btn.selected { border-color: #10B981; background-color: #D1FAE5; color: #047857; font-weight: 600; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+        
+        /* True/False Radios */
+        .tf-radio-container input:checked + div.true-btn { background-color: #10B981; color: white; border-color: #10B981; }
+        .tf-radio-container input:checked + div.false-btn { background-color: #EF4444; color: white; border-color: #EF4444; }
+
+        /* Progress Bar */
+        #progress-bar { transition: width 0.3s ease; }
+
+        /* Circular Score */
+        .score-circle {
+            background: conic-gradient(#10B981 0%, #e5e7eb 0%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 1s ease;
+        }
+
+        /* Glassmorphism for floating panel */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* HTML Code Block Styling */
+        pre.code-block {
+            background-color: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; font-family: monospace; font-size: 0.9rem; margin-top: 0.5rem;
+        }
+        .text-hl { color: #F59E0B; }
+        .tag-hl { color: #38bdf8; }
+        
+        /* AI Shimmer effect */
+        .ai-loading {
+            background: linear-gradient(90deg, #f0fdf4 25%, #e9d5ff 50%, #f0fdf4 75%);
+            background-size: 200% 100%;
+            animation: aiShimmer 1.5s infinite;
+        }
+        @keyframes aiShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased selection:bg-primary selection:text-white">
+
+    <!-- ========================================================= -->
+    <!-- 1. START SCREEN -->
+    <!-- ========================================================= -->
+    <section id="start-screen" class="min-h-screen flex items-center justify-center bg-bg_light relative overflow-hidden fade-in">
+        <!-- Decorative bg elements -->
+        <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-primary rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-secondary rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse" style="animation-delay: 2s;"></div>
+
+        <div class="relative z-10 bg-white p-8 md:p-12 rounded-3xl shadow-2xl max-w-lg w-full mx-4 border-t-4 border-primary slide-up">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
+                    <i class="fa-solid fa-laptop-code text-4xl text-primary"></i>
+                </div>
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2 leading-tight">BÀI 9: TẠO BẢNG TRONG HTML</h1>
+                <div class="inline-block bg-yellow-100 text-yellow-800 px-4 py-1 rounded-full text-sm font-semibold mb-4">
+                    Phiếu học tập tương tác
+                </div>
+                <div class="text-gray-600 space-y-1 text-sm md:text-base bg-gray-50 p-4 rounded-xl text-left border border-gray-100">
+                    <p><i class="fa-solid fa-book text-primary mr-2"></i><strong>Môn:</strong> Tin học 12</p>
+                    <p><i class="fa-solid fa-chalkboard-user text-primary mr-2"></i><strong>Giáo viên:</strong> Đặng Thị Mỹ Hiền</p>
+                    <p><i class="fa-solid fa-school text-primary mr-2"></i><strong>Trường:</strong> PTDTNT THPT Quảng Nam</p>
+                </div>
+            </div>
+
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Họ và tên của em <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <i class="fa-regular fa-user absolute left-4 top-3.5 text-gray-400"></i>
+                        <input type="text" id="student-name" placeholder="Nhập họ và tên..." class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all shadow-sm text-lg">
+                    </div>
+                    <p id="error-name" class="text-red-500 text-xs mt-1 hidden"><i class="fa-solid fa-circle-exclamation"></i> Vui lòng nhập họ và tên</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Lớp <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                        <i class="fa-solid fa-users-class absolute left-4 top-3.5 text-gray-400"></i>
+                        <input type="text" id="student-class" placeholder="Nhập lớp (ví dụ: 12/1, 12A1)..." class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all shadow-sm text-lg">
+                    </div>
+                    <p id="error-class" class="text-red-500 text-xs mt-1 hidden"><i class="fa-solid fa-circle-exclamation"></i> Vui lòng nhập lớp</p>
+                </div>
+
+                <button onclick="startQuiz()" class="w-full bg-gradient-to-r from-primary to-accent hover:from-accent hover:to-primary text-white font-bold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 text-lg flex items-center justify-center gap-2 mt-6">
+                    BẮT ĐẦU <i class="fa-solid fa-play"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. QUIZ SCREEN -->
+    <!-- ========================================================= -->
+    <section id="quiz-screen" class="hidden min-h-screen bg-gray-50 pb-20">
+        <!-- Top Nav -->
+        <nav class="bg-white shadow-sm sticky top-0 z-40 glass-panel">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-primary text-white p-2 rounded-lg"><i class="fa-solid fa-table"></i></div>
+                        <div>
+                            <h2 class="font-bold text-gray-800 leading-tight">PHIẾU HỌC TẬP: HTML</h2>
+                            <p class="text-xs text-gray-500">GV: Đặng Thị Mỹ Hiền</p>
+                        </div>
+                    </div>
+                    <!-- Mobile Timer (shows only on small screens) -->
+                    <div class="lg:hidden flex items-center gap-2 bg-gray-100 px-3 py-1.5 rounded-full font-mono text-lg font-bold" id="mobile-timer">
+                        <i class="fa-regular fa-clock text-primary"></i> <span>00:00</span>
+                    </div>
+                </div>
+                <!-- Progress Bar -->
+                <div class="w-full bg-gray-200 rounded-full h-2 mt-3 overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-secondary to-primary h-2 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- LEFT COLUMN: QUESTIONS -->
+                <div class="lg:col-span-2 space-y-8" id="questions-container">
+                    <!-- Questions will be injected here via JS -->
+                </div>
+
+                <!-- RIGHT COLUMN: STUDENT INFO & STICKY DASHBOARD -->
+                <div class="hidden lg:block lg:col-span-1">
+                    <div class="sticky top-24 bg-white rounded-2xl shadow-lg p-6 border-t-4 border-secondary">
+                        <h3 class="text-lg font-bold text-gray-800 border-b pb-3 mb-4"><i class="fa-solid fa-id-card text-primary mr-2"></i>Thông tin học sinh</h3>
+                        
+                        <div class="space-y-4 mb-6">
+                            <div class="flex items-center gap-3 bg-gray-50 p-3 rounded-xl border border-gray-100">
+                                <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center"><i class="fa-solid fa-user"></i></div>
+                                <div>
+                                    <p class="text-xs text-gray-500 font-semibold uppercase">Họ và tên</p>
+                                    <p class="font-bold text-gray-800" id="display-name">Nguyễn Văn A</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 bg-gray-50 p-3 rounded-xl border border-gray-100">
+                                <div class="w-10 h-10 bg-yellow-100 text-yellow-600 rounded-full flex items-center justify-center"><i class="fa-solid fa-users-class"></i></div>
+                                <div>
+                                    <p class="text-xs text-gray-500 font-semibold uppercase">Lớp</p>
+                                    <p class="font-bold text-gray-800" id="display-class">12/1</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 bg-gray-50 p-3 rounded-xl border border-gray-100">
+                                <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center"><i class="fa-solid fa-bullseye"></i></div>
+                                <div>
+                                    <p class="text-xs text-gray-500 font-semibold uppercase">Thang điểm</p>
+                                    <p class="font-bold text-gray-800">10 Điểm</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center mb-6 p-4 bg-gray-900 rounded-2xl text-white shadow-inner">
+                            <p class="text-sm text-gray-400 mb-1 uppercase tracking-wider font-semibold">Thời gian làm bài</p>
+                            <div class="text-4xl font-mono font-bold tracking-widest flex items-center justify-center gap-2" id="desktop-timer">
+                                <i class="fa-regular fa-clock text-secondary"></i>
+                                <span id="timer-text">00:00</span>
+                            </div>
+                        </div>
+
+                        <button onclick="submitQuiz()" class="w-full bg-gradient-to-r from-primary to-accent hover:from-accent hover:to-primary text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1 text-lg flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check-double"></i> CHẤM ĐIỂM
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile Floating Submit Button -->
+                <div class="lg:hidden fixed bottom-0 left-0 w-full p-4 bg-white shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-50">
+                    <button onclick="submitQuiz()" class="w-full bg-gradient-to-r from-primary to-accent text-white font-bold py-3 rounded-xl shadow-lg text-lg flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check-double"></i> CHẤM ĐIỂM
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- XÁC NHẬN NỘP BÀI MODAL -->
+    <!-- ========================================================= -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4 bg-gray-900 bg-opacity-75 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center bounce-in">
+            <div class="w-16 h-16 bg-yellow-100 text-yellow-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-triangle-exclamation text-3xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">Chưa hoàn thành!</h3>
+            <p class="text-gray-600 mb-6" id="confirm-msg">Bạn mới trả lời x/30 câu. Bạn có chắc chắn muốn nộp bài?</p>
+            <div class="flex gap-3">
+                <button onclick="closeConfirmModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-3 px-4 rounded-xl transition-all">
+                    Quay lại
+                </button>
+                <button onclick="executeSubmit()" class="flex-1 bg-primary hover:bg-accent text-white font-bold py-3 px-4 rounded-xl transition-all">
+                    Nộp bài
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 3. RESULT MODAL -->
+    <!-- ========================================================= -->
+    <div id="result-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-4 bg-gray-900 bg-opacity-75 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 md:p-8 max-h-[90vh] overflow-y-auto hidden-scrollbar bounce-in">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-extrabold text-gray-800 uppercase tracking-wide">KẾT QUẢ BÀI LÀM</h2>
+                <p class="text-gray-500 mt-1">Học sinh: <strong id="res-name" class="text-gray-800"></strong> - Lớp: <strong id="res-class" class="text-gray-800"></strong></p>
+            </div>
+
+            <!-- Score Circle -->
+            <div class="flex justify-center mb-8">
+                <div class="w-48 h-48 score-circle relative shadow-lg" id="score-circle-bg">
+                    <div class="absolute inset-2 bg-white rounded-full flex flex-col items-center justify-center">
+                        <span class="text-5xl font-extrabold text-primary" id="final-score">0.0</span>
+                        <span class="text-gray-400 font-bold">/ 10</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="bg-blue-50 p-4 rounded-2xl text-center border border-blue-100">
+                    <i class="fa-solid fa-circle-check text-blue-500 text-2xl mb-2"></i>
+                    <p class="text-sm text-gray-500 font-semibold">Trắc nghiệm</p>
+                    <p class="text-xl font-bold text-gray-800" id="res-mcq-score">0/5đ</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-2xl text-center border border-purple-100">
+                    <i class="fa-solid fa-list-check text-purple-500 text-2xl mb-2"></i>
+                    <p class="text-sm text-gray-500 font-semibold">Đúng / Sai</p>
+                    <p class="text-xl font-bold text-gray-800" id="res-tf-score">0/5đ</p>
+                </div>
+                <div class="bg-green-50 p-4 rounded-2xl text-center border border-green-100 col-span-2 flex justify-center items-center gap-4">
+                    <div class="text-left">
+                        <p class="text-sm text-gray-500 font-semibold">Thời gian hoàn thành</p>
+                        <p class="text-xl font-bold text-gray-800 flex items-center gap-2"><i class="fa-regular fa-clock text-green-500"></i> <span id="res-time">00:00</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Auto Feedback -->
+            <div class="bg-gray-50 p-5 rounded-2xl border border-gray-200 mb-8">
+                <h4 class="font-bold text-gray-700 mb-2 flex items-center gap-2"><i class="fa-solid fa-robot text-primary"></i> Nhận xét tự động:</h4>
+                <ul class="space-y-2 text-sm text-gray-600 mb-4" id="auto-feedback-list">
+                    <!-- Injected via JS -->
+                </ul>
+
+                <!-- AI Integration -->
+                <div class="border-t border-gray-200 pt-4 mt-4">
+                    <button onclick="getAIFeedback()" id="btn-ai-feedback" class="w-full sm:w-auto bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white font-semibold py-2 px-5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Nhận xét cá nhân hóa bằng AI ✨
+                    </button>
+                    <div id="ai-feedback-container" class="hidden mt-3 p-4 bg-purple-50 rounded-xl border border-purple-100 text-purple-900 text-sm leading-relaxed relative">
+                        <!-- AI feedback text goes here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button onclick="showReview()" class="flex-1 bg-white border-2 border-primary text-primary hover:bg-primary hover:text-white font-bold py-3 px-6 rounded-xl transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass"></i> XEM LẠI BÀI
+                </button>
+                <button onclick="showTeacherDashboard()" class="flex-1 bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-6 rounded-xl transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-chart-pie"></i> THỐNG KÊ (GV)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 4. REVIEW SCREEN -->
+    <!-- ========================================================= -->
+    <section id="review-screen" class="hidden min-h-screen bg-gray-50 pb-20 fade-in">
+        <nav class="bg-white shadow-sm sticky top-0 z-40">
+            <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+                <h2 class="font-bold text-xl text-gray-800"><i class="fa-solid fa-magnifying-glass text-primary mr-2"></i>CHI TIẾT BÀI LÀM</h2>
+                <button onclick="backToResults()" class="text-gray-500 hover:text-red-500 font-semibold transition-colors">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Thoát
+                </button>
+            </div>
+        </nav>
+
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+            <!-- Charts Section -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm mb-8">
+                <h3 class="font-bold text-lg mb-4 text-center">Phân tích kết quả theo mức độ</h3>
+                <div class="flex flex-col md:flex-row items-center justify-center gap-8">
+                    <div class="w-full md:w-1/3 relative h-64">
+                        <canvas id="levelChart"></canvas>
+                    </div>
+                    <div class="w-full md:w-2/3 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 text-center">
+                            <p class="text-xs font-bold text-blue-600 uppercase mb-1">Nhận biết</p>
+                            <p class="text-2xl font-bold text-gray-800" id="stat-nb">0%</p>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-xl border border-yellow-100 text-center">
+                            <p class="text-xs font-bold text-yellow-600 uppercase mb-1">Thông hiểu</p>
+                            <p class="text-2xl font-bold text-gray-800" id="stat-th">0%</p>
+                        </div>
+                        <div class="bg-red-50 p-4 rounded-xl border border-red-100 text-center">
+                            <p class="text-xs font-bold text-red-600 uppercase mb-1">Vận dụng</p>
+                            <p class="text-2xl font-bold text-gray-800" id="stat-vd">0%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="review-container" class="space-y-6">
+                <!-- Review content injected via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5. TEACHER DASHBOARD (Demo) -->
+    <!-- ========================================================= -->
+    <section id="teacher-dashboard" class="hidden min-h-screen bg-gray-100 pb-20 fade-in">
+        <nav class="bg-gray-900 text-white shadow-sm sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+                <h2 class="font-bold text-xl"><i class="fa-solid fa-chalkboard-user text-secondary mr-2"></i>DASHBOARD GIÁO VIÊN</h2>
+                <button onclick="location.reload()" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg text-sm font-semibold transition-colors">
+                    Đóng
+                </button>
+            </div>
+        </nav>
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-primary">
+                    <p class="text-gray-500 text-sm font-semibold">Tổng số bài nộp</p>
+                    <p class="text-3xl font-bold text-gray-800 mt-2">1</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-blue-500">
+                    <p class="text-gray-500 text-sm font-semibold">Điểm trung bình</p>
+                    <p class="text-3xl font-bold text-gray-800 mt-2" id="dash-avg">0.0</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-yellow-500">
+                    <p class="text-gray-500 text-sm font-semibold">Tỷ lệ khá/giỏi (>6.5)</p>
+                    <p class="text-3xl font-bold text-gray-800 mt-2">100%</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+                <div class="p-6 border-b border-gray-100">
+                    <h3 class="font-bold text-lg text-gray-800">Danh sách học sinh mới nộp</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-500 text-sm uppercase">
+                                <th class="p-4 font-semibold">Thời gian</th>
+                                <th class="p-4 font-semibold">Họ tên</th>
+                                <th class="p-4 font-semibold">Lớp</th>
+                                <th class="p-4 font-semibold text-center">Điểm</th>
+                                <th class="p-4 font-semibold text-center">Chi tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboard-table-body">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="mt-8 bg-green-50 p-6 rounded-2xl border border-green-200">
+                <h3 class="font-bold text-green-800 mb-2"><i class="fa-solid fa-cloud-arrow-up"></i> Tích hợp Google Sheets</h3>
+                <p class="text-sm text-green-700">Dữ liệu bài làm đã được cấu hình gửi tự động về Google Sheets thông qua Apps Script. (Xem mã script trong hướng dẫn kèm theo).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT LOGIC -->
+    <!-- ========================================================= -->
+    <script>
+        // --- 1. DATA: QUESTIONS ---
+        const questions = [
+            // PHẦN I: TRẮC NGHIỆM (10 câu * 0.5 = 5đ)
+            { id: 'q1', type: 'mcq', level: 'nb', title: 'Câu 1', text: 'Để tạo một bảng trong HTML, ta sử dụng cặp thẻ nào?', options: ['&lt;table&gt;...&lt;/table&gt;', '&lt;tr&gt;...&lt;/tr&gt;', '&lt;td&gt;...&lt;/td&gt;', '&lt;form&gt;...&lt;/form&gt;'], correct: 0, exp: 'Thẻ &lt;table&gt; dùng để định nghĩa một bảng trong HTML.' },
+            { id: 'q2', type: 'mcq', level: 'nb', title: 'Câu 2', text: 'Thẻ nào dùng để tạo một hàng (row) trong bảng HTML?', options: ['&lt;th&gt;', '&lt;tr&gt;', '&lt;td&gt;', '&lt;table&gt;'], correct: 1, exp: 'TR viết tắt của Table Row.' },
+            { id: 'q3', type: 'mcq', level: 'nb', title: 'Câu 3', text: 'Thẻ nào dùng để tạo ô tiêu đề (thường in đậm và căn giữa) trong bảng?', options: ['&lt;td&gt;', '&lt;tr&gt;', '&lt;th&gt;', '&lt;thead&gt;'], correct: 2, exp: 'TH viết tắt của Table Heading.' },
+            { id: 'q4', type: 'mcq', level: 'nb', title: 'Câu 4', text: 'Thẻ nào dùng để tạo một ô dữ liệu bình thường trong bảng?', options: ['&lt;table&gt;', '&lt;tr&gt;', '&lt;th&gt;', '&lt;td&gt;'], correct: 3, exp: 'TD viết tắt của Table Data.' },
+            
+            { id: 'q5', type: 'mcq', level: 'th', title: 'Câu 5', text: 'Thuộc tính nào của thẻ &lt;td&gt; hoặc &lt;th&gt; dùng để gộp các ô trên cùng một hàng (gộp cột)?', options: ['rowspan', 'colspan', 'cellspacing', 'merge'], correct: 1, exp: 'colspan (column span) dùng để gộp các cột lại với nhau.' },
+            { id: 'q6', type: 'mcq', level: 'th', title: 'Câu 6', text: 'Thuộc tính nào dùng để gộp các ô trên cùng một cột (gộp hàng)?', options: ['rowspan', 'colspan', 'cellpadding', 'border'], correct: 0, exp: 'rowspan (row span) dùng để kéo dài ô xuống nhiều hàng.' },
+            { id: 'q7', type: 'mcq', level: 'th', title: 'Câu 7', text: 'Để thêm đường viền cho bảng, ta thêm thuộc tính nào vào thẻ &lt;table&gt;?', options: ['style="border"', 'border="1"', 'outline="1"', 'Cả A và B đều được'], correct: 3, exp: 'Có thể dùng thuộc tính HTML cũ border="1" hoặc dùng CSS style="border: 1px solid black".' },
+            
+            { id: 'q8', type: 'mcq', level: 'vd', title: 'Câu 8', text: 'Đoạn mã HTML sau tạo ra bảng có cấu trúc như thế nào?<br><pre class="code-block">&lt;table&gt;\n  &lt;tr&gt; &lt;td&gt;A&lt;/td&gt; &lt;td&gt;B&lt;/td&gt; &lt;/tr&gt;\n  &lt;tr&gt; &lt;td&gt;C&lt;/td&gt; &lt;td&gt;D&lt;/td&gt; &lt;/tr&gt;\n&lt;/table&gt;</pre>', options: ['Bảng 1 hàng, 4 cột', 'Bảng 4 hàng, 1 cột', 'Bảng 2 hàng, 2 cột', 'Bảng 2 hàng, cột đầu gộp 2 ô'], correct: 2, exp: 'Có 2 thẻ &lt;tr&gt; (2 hàng), mỗi hàng có 2 thẻ &lt;td&gt; (2 cột).' },
+            { id: 'q9', type: 'mcq', level: 'vd', title: 'Câu 9', text: 'Để tạo một ô dữ liệu chiếm 2 cột, cách viết nào sau đây là ĐÚNG?', options: ['&lt;td rowspan="2"&gt;Dữ liệu&lt;/td&gt;', '&lt;td colspan="2"&gt;Dữ liệu&lt;/td&gt;', '&lt;td span="2"&gt;Dữ liệu&lt;/td&gt;', '&lt;td merge="2"&gt;Dữ liệu&lt;/td&gt;'], correct: 1, exp: 'Gộp cột sử dụng thuộc tính colspan.' },
+            { id: 'q10', type: 'mcq', level: 'vd', title: 'Câu 10', text: 'Cấu trúc lồng nhau nào sau đây là chuẩn xác nhất khi tạo bảng?', options: ['&lt;table&gt; chứa &lt;td&gt;, &lt;td&gt; chứa &lt;tr&gt;', '&lt;tr&gt; chứa &lt;table&gt;, &lt;table&gt; chứa &lt;td&gt;', '&lt;table&gt; chứa &lt;tr&gt;, &lt;tr&gt; chứa &lt;td&gt;', '&lt;td&gt; chứa &lt;tr&gt;, &lt;tr&gt; chứa &lt;table&gt;'], correct: 2, exp: 'Thứ tự đúng: Table (Bảng) -> TR (Hàng) -> TD/TH (Ô).' },
+
+            // PHẦN II: ĐÚNG/SAI (5 câu * 4 ý = 20 ý * 0.25đ = 5đ)
+            { 
+                id: 'q11', type: 'tf', title: 'Câu 11 (Cấu trúc thẻ cơ bản)', text: 'Đọc các phát biểu sau về cấu trúc bảng trong HTML và chọn Đúng/Sai:',
+                statements: [
+                    { id: 'q11_a', text: 'a) Thẻ &lt;table&gt; là thẻ bắt buộc phải có để bắt đầu tạo một bảng.', correct: true, level: 'nb' },
+                    { id: 'q11_b', text: 'b) Trong thẻ &lt;tr&gt; không được chứa thẻ &lt;th&gt;, chỉ chứa thẻ &lt;td&gt;.', correct: false, level: 'nb' },
+                    { id: 'q11_c', text: 'c) Thẻ &lt;th&gt; mặc định nội dung sẽ được in đậm và căn giữa.', correct: true, level: 'th' },
+                    { id: 'q11_d', text: 'd) Một bảng HTML bắt buộc phải có số lượng thẻ &lt;td&gt; bằng nhau ở mỗi hàng kể cả khi dùng colspan.', correct: false, level: 'vd' }
+                ],
+                exp: 'b sai vì &lt;tr&gt; hoàn toàn có thể chứa &lt;th&gt; (thường ở hàng đầu). d sai vì khi dùng colspan/rowspan, số lượng thẻ &lt;td&gt; ở các hàng có thể khác nhau.'
+            },
+            { 
+                id: 'q12', type: 'tf', title: 'Câu 12 (Thuộc tính bảng)', text: 'Nhận định về các thuộc tính của bảng:',
+                statements: [
+                    { id: 'q12_a', text: 'a) Thuộc tính border="1" tạo đường viền mỏng cho bảng.', correct: true, level: 'nb' },
+                    { id: 'q12_b', text: 'b) Có thể đổi màu nền của ô bằng thuộc tính bgcolor (hoặc CSS background-color).', correct: true, level: 'nb' },
+                    { id: 'q12_c', text: 'c) Width="100%" sẽ làm bảng chiếm một nửa chiều rộng màn hình.', correct: false, level: 'th' },
+                    { id: 'q12_d', text: 'd) Thuộc tính cellspacing dùng để chỉnh khoảng cách từ viền ô đến nội dung chữ bên trong.', correct: false, level: 'vd' }
+                ],
+                exp: 'c sai vì 100% là chiếm toàn bộ chiều rộng. d sai vì cellspacing là khoảng cách GIỮA các ô, còn cellpadding mới là khoảng cách từ viền đến chữ.'
+            },
+            { 
+                id: 'q13', type: 'tf', title: 'Câu 13 (Gộp ô)', text: 'Cho biết tính đúng sai của các kỹ thuật gộp ô:',
+                statements: [
+                    { id: 'q13_a', text: 'a) colspan="3" nghĩa là ô đó sẽ chiếm vị trí của 3 cột.', correct: true, level: 'nb' },
+                    { id: 'q13_b', text: 'b) rowspan="2" nghĩa là ô đó sẽ kéo dài sang phải 2 cột.', correct: false, level: 'nb' },
+                    { id: 'q13_c', text: 'c) Khi ô A ở hàng 1 dùng rowspan="2", ta phải bớt đi 1 ô ở vị trí tương ứng tại hàng 2.', correct: true, level: 'th' },
+                    { id: 'q13_d', text: 'd) Một ô không thể vừa có thuộc tính rowspan vừa có thuộc tính colspan cùng lúc.', correct: false, level: 'vd' }
+                ],
+                exp: 'b sai vì rowspan là gộp hàng (kéo xuống dưới). d sai vì có thể kết hợp cả rowspan và colspan cho 1 ô (ví dụ tạo một ô vuông lớn).'
+            },
+            { 
+                id: 'q14', type: 'tf', title: 'Câu 14 (Đọc hiểu code lỗi)', text: 'Cho đoạn mã sau: <br><pre class="code-block">&lt;table&gt;\n  &lt;td&gt;Lớp 12&lt;/td&gt;\n&lt;/table&gt;</pre>',
+                statements: [
+                    { id: 'q14_a', text: 'a) Đoạn mã trên thiếu thẻ &lt;tr&gt;.', correct: true, level: 'nb' },
+                    { id: 'q14_b', text: 'b) Trình duyệt sẽ báo lỗi và không hiển thị chữ "Lớp 12".', correct: false, level: 'nb' },
+                    { id: 'q14_c', text: 'c) Để viết đúng chuẩn, cần bọc thẻ &lt;td&gt; bằng cặp thẻ &lt;tr&gt;...&lt;/tr&gt;.', correct: true, level: 'th' },
+                    { id: 'q14_d', text: 'd) Nếu thêm border="1" vào table, bảng vẫn sẽ có viền dù thiếu thẻ &lt;tr&gt; do trình duyệt tự sửa lỗi.', correct: true, level: 'vd' }
+                ],
+                exp: 'b sai vì trình duyệt web hiện đại rất linh hoạt, nó tự động thêm thẻ &lt;tr&gt; ngầm và vẫn hiển thị chữ. d đúng vì tính dung sai của HTML5.'
+            },
+            { 
+                id: 'q15', type: 'tf', title: 'Câu 15 (Ứng dụng)', text: 'Khi thiết kế Thời khóa biểu bằng HTML:',
+                statements: [
+                    { id: 'q15_a', text: 'a) Hàng đầu tiên (Thứ 2, Thứ 3...) nên dùng thẻ &lt;th&gt; thay vì &lt;td&gt;.', correct: true, level: 'nb' },
+                    { id: 'q15_b', text: 'b) Nếu tiết 1, 2, 3 đều học môn Toán, ta dùng colspan="3" để gộp.', correct: false, level: 'nb' },
+                    { id: 'q15_c', text: 'c) Nếu học môn Văn kéo dài từ tiết 1 đến tiết 2 cùng ngày, ta dùng rowspan="2".', correct: true, level: 'th' },
+                    { id: 'q15_d', text: 'd) Cần tạo một bảng lồng trong một bảng khác để phân chia buổi Sáng/Chiều.', correct: false, level: 'vd' }
+                ],
+                exp: 'b sai vì các tiết học cùng một ngày thường nằm trên các hàng khác nhau (gộp theo chiều dọc), phải dùng rowspan. d sai vì chỉ cần thêm 1 cột buổi sáng/chiều và dùng rowspan gộp 5 tiết lại là được, không nhất thiết lồng bảng.'
+            }
+        ];
+
+        // --- 2. STATE ---
+        let state = {
+            studentName: '', studentClass: '',
+            startTime: null, timerInterval: null, elapsedSeconds: 0,
+            answers: {}, // { q1: 0, q11_a: true, ... }
+            scoreMCQ: 0, scoreTF: 0, totalScore: 0, totalCorrect: 0,
+            stats: { nb: { right:0, total:0 }, th: { right:0, total:0 }, vd: { right:0, total:0 } }
+        };
+
+        // --- GEMINI API CONFIGURATION ---
+        // Thay thế bằng API Key bạn vừa copy từ Google AI Studio
+        const apiKey = "AIzaSyCWz0m1FMOllSsC9Tvb3MAfFmx3FqaZKb4"; 
+        
+        async function callGeminiAPI(prompt) {
+            // SỬA LỖI: Đổi sang mô hình 'gemini-1.5-flash' chuẩn public để API Key cá nhân có thể hoạt động
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }]
+            };
+
+            let retries = 5;
+            let delay = 1000;
+            
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!response.ok) {
+                        const errData = await response.json();
+                        console.error("Chi tiết lỗi từ Google API:", errData);
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const result = await response.json();
+                    return result.candidates?.[0]?.content?.parts?.[0]?.text || "Xin lỗi, AI đang bận. Bạn thử lại sau nhé!";
+                } catch (error) {
+                    console.error(`Lỗi gọi AI lần ${i + 1}:`, error);
+                    if (i === retries - 1) return "Đã có lỗi xảy ra khi kết nối với AI. Bạn thử ấn F12 sang tab Console để xem chi tiết lỗi nhé. Vui lòng thử lại sau.";
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2; // Exponential backoff
+                }
+            }
+        }
+
+        // GOOGLE APP SCRIPT WEB APP URL (Replace with actual after deploying)
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwOKpfq_1BycNyOBdHW7rgPWfVmR93c9S9Dnl8Ew5ekAgQSpgwugMY_HNelrkJYBcrC/exec"; 
+
+        // --- 3. INIT & RENDER ---
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            let html = `
+                <div class="bg-primary text-white p-4 rounded-xl shadow-md mb-6 relative overflow-hidden">
+                    <div class="absolute right-0 top-0 opacity-10"><i class="fa-solid fa-list-check text-8xl"></i></div>
+                    <h2 class="text-xl font-bold relative z-10">PHẦN I: TRẮC NGHIỆM (5 điểm)</h2>
+                    <p class="text-sm text-green-100 relative z-10">Chọn 1 đáp án đúng duy nhất cho mỗi câu hỏi.</p>
+                </div>
+            `;
+
+            questions.forEach((q, index) => {
+                if (index === 10) { // Add Part 2 Header
+                    html += `
+                        <div class="bg-secondary text-white p-4 rounded-xl shadow-md my-8 relative overflow-hidden">
+                            <div class="absolute right-0 top-0 opacity-10"><i class="fa-solid fa-check-double text-8xl"></i></div>
+                            <h2 class="text-xl font-bold relative z-10">PHẦN II: TRẮC NGHIỆM ĐÚNG / SAI (5 điểm)</h2>
+                            <p class="text-sm text-yellow-100 relative z-10">Mỗi câu có 4 ý, chọn Đúng hoặc Sai cho từng ý.</p>
+                        </div>
+                    `;
+                }
+
+                if (q.type === 'mcq') {
+                    html += `
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-6 hover:shadow-md transition-shadow" id="card-${q.id}">
+                        <div class="flex items-start gap-3 mb-4">
+                            <span class="bg-gray-100 text-gray-600 font-bold px-3 py-1 rounded-lg text-sm whitespace-nowrap">${q.title}</span>
+                            <h3 class="font-semibold text-gray-800 text-lg leading-relaxed">${q.text}</h3>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">
+                            ${q.options.map((opt, i) => `
+                                <button onclick="selectMCQ('${q.id}', ${i})" id="btn-${q.id}-${i}" class="option-btn text-left px-4 py-3 rounded-xl bg-gray-50 text-gray-700 w-full flex items-center gap-3">
+                                    <div class="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center text-xs font-bold indicator">${String.fromCharCode(65+i)}</div>
+                                    <span class="flex-1">${opt}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>`;
+                } else if (q.type === 'tf') {
+                    html += `
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-6 hover:shadow-md transition-shadow" id="card-${q.id}">
+                        <div class="flex items-start gap-3 mb-4">
+                            <span class="bg-gray-100 text-gray-600 font-bold px-3 py-1 rounded-lg text-sm whitespace-nowrap">${q.title}</span>
+                            <h3 class="font-semibold text-gray-800 text-lg leading-relaxed">${q.text}</h3>
+                        </div>
+                        <div class="space-y-3 mt-4">
+                            ${q.statements.map(st => `
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-200 gap-3 hover:border-gray-300 transition-colors">
+                                    <span class="text-gray-700 flex-1">${st.text}</span>
+                                    <div class="flex gap-2 tf-radio-container">
+                                        <label class="cursor-pointer relative flex-1 sm:flex-none">
+                                            <input type="radio" name="${st.id}" value="true" class="hidden" onchange="selectTF('${st.id}', true)">
+                                            <div class="true-btn px-4 py-2 border-2 border-gray-200 rounded-lg text-gray-500 font-semibold text-sm text-center transition-colors hover:bg-gray-100 w-full sm:w-24">Đúng</div>
+                                        </label>
+                                        <label class="cursor-pointer relative flex-1 sm:flex-none">
+                                            <input type="radio" name="${st.id}" value="false" class="hidden" onchange="selectTF('${st.id}', false)">
+                                            <div class="false-btn px-4 py-2 border-2 border-gray-200 rounded-lg text-gray-500 font-semibold text-sm text-center transition-colors hover:bg-gray-100 w-full sm:w-24">Sai</div>
+                                        </label>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+                }
+            });
+
+            container.innerHTML = html;
+        }
+
+        // --- 4. INTERACTIONS ---
+        function selectMCQ(qId, optionIndex) {
+            state.answers[qId] = optionIndex;
+            // UI Update
+            for (let i = 0; i < 4; i++) {
+                let btn = document.getElementById(`btn-${qId}-${i}`);
+                if(btn) {
+                    btn.classList.remove('selected');
+                    btn.querySelector('.indicator').classList.remove('bg-primary', 'text-white', 'border-primary');
+                    btn.querySelector('.indicator').classList.add('border-gray-300');
+                }
+            }
+            let selectedBtn = document.getElementById(`btn-${qId}-${optionIndex}`);
+            selectedBtn.classList.add('selected');
+            selectedBtn.querySelector('.indicator').classList.remove('border-gray-300');
+            selectedBtn.querySelector('.indicator').classList.add('bg-primary', 'text-white', 'border-primary');
+            updateProgress();
+        }
+
+        function selectTF(statementId, value) {
+            state.answers[statementId] = value;
+            updateProgress();
+        }
+
+        function updateProgress() {
+            let totalExpected = 10 + (5 * 4); // 10 MCQ + 20 TF statements
+            let answered = Object.keys(state.answers).length;
+            let percent = (answered / totalExpected) * 100;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+        }
+
+        // --- 5. CORE LOGIC ---
+        function startQuiz() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            const classInput = document.getElementById('student-class').value.trim();
+            
+            let isValid = true;
+            if(!nameInput) { document.getElementById('error-name').classList.remove('hidden'); isValid = false; }
+            else { document.getElementById('error-name').classList.add('hidden'); }
+            
+            if(!classInput) { document.getElementById('error-class').classList.remove('hidden'); isValid = false; }
+            else { document.getElementById('error-class').classList.add('hidden'); }
+
+            if(isValid) {
+                state.studentName = nameInput;
+                state.studentClass = classInput;
+                
+                // Update UI
+                document.getElementById('display-name').textContent = nameInput;
+                document.getElementById('display-class').textContent = classInput;
+                
+                // Switch screen
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                
+                // Render & Timer
+                renderQuestions();
+                window.scrollTo(0,0);
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            state.startTime = Date.now();
+            state.timerInterval = setInterval(() => {
+                state.elapsedSeconds = Math.floor((Date.now() - state.startTime) / 1000);
+                let m = String(Math.floor(state.elapsedSeconds / 60)).padStart(2, '0');
+                let s = String(state.elapsedSeconds % 60).padStart(2, '0');
+                let timeStr = `${m}:${s}`;
+                
+                document.getElementById('timer-text').textContent = timeStr;
+                document.getElementById('mobile-timer').querySelector('span').textContent = timeStr;
+                
+                // Color change if > 15 mins (900s)
+                if (state.elapsedSeconds > 900) {
+                    document.getElementById('timer-text').classList.add('text-red-400');
+                    document.getElementById('mobile-timer').classList.add('text-red-500', 'bg-red-100');
+                }
+            }, 1000);
+        }
+
+        function submitQuiz() {
+            let totalExpected = 30; // 10 MCQ + 20 statements
+            let answered = Object.keys(state.answers).length;
+            
+            if (answered < totalExpected) {
+                document.getElementById('confirm-msg').textContent = `Bạn mới trả lời ${answered}/${totalExpected} ý. Bạn có chắc chắn muốn nộp bài?`;
+                document.getElementById('confirm-modal').classList.remove('hidden');
+                return;
+            }
+            executeSubmit();
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function executeSubmit() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            clearInterval(state.timerInterval);
+            calculateScore();
+            sendDataToSheets();
+            showResultModal();
+        }
+
+        function calculateScore() {
+            state.scoreMCQ = 0;
+            state.scoreTF = 0;
+            state.totalCorrect = 0;
+            
+            // Reset Stats
+            state.stats = { nb: { right:0, total:0 }, th: { right:0, total:0 }, vd: { right:0, total:0 } };
+
+            questions.forEach(q => {
+                if (q.type === 'mcq') {
+                    state.stats[q.level].total++;
+                    if (state.answers[q.id] === q.correct) {
+                        state.scoreMCQ += 0.5;
+                        state.totalCorrect++;
+                        state.stats[q.level].right++;
+                    }
+                } else if (q.type === 'tf') {
+                    q.statements.forEach(st => {
+                        state.stats[st.level].total++;
+                        if (state.answers[st.id] === st.correct) {
+                            state.scoreTF += 0.25;
+                            state.totalCorrect++;
+                            state.stats[st.level].right++;
+                        }
+                    });
+                }
+            });
+
+            state.totalScore = state.scoreMCQ + state.scoreTF;
+        }
+
+        // --- 6. RESULTS & CHARTS ---
+        function showResultModal() {
+            document.getElementById('res-name').textContent = state.studentName;
+            document.getElementById('res-class').textContent = state.studentClass;
+            
+            let m = String(Math.floor(state.elapsedSeconds / 60)).padStart(2, '0');
+            let s = String(state.elapsedSeconds % 60).padStart(2, '0');
+            document.getElementById('res-time').textContent = `${m}:${s}`;
+            
+            document.getElementById('res-mcq-score').textContent = `${state.scoreMCQ}/5đ`;
+            document.getElementById('res-tf-score').textContent = `${state.scoreTF}/5đ`;
+            
+            document.getElementById('result-modal').classList.remove('hidden');
+
+            // Animate Score Number & Circle
+            let currentScore = 0;
+            let targetScore = state.totalScore;
+            let interval = setInterval(() => {
+                currentScore += 0.1;
+                if (currentScore >= targetScore) {
+                    currentScore = targetScore;
+                    clearInterval(interval);
+                }
+                document.getElementById('final-score').textContent = currentScore.toFixed(1);
+                
+                let percent = (currentScore / 10) * 100;
+                let color = currentScore >= 8 ? '#10B981' : (currentScore >= 5 ? '#F59E0B' : '#EF4444');
+                document.getElementById('score-circle-bg').style.background = `conic-gradient(${color} ${percent}%, #e5e7eb ${percent}%)`;
+                document.getElementById('final-score').style.color = color;
+            }, 20);
+
+            generateAutoFeedback();
+        }
+
+        function generateAutoFeedback() {
+            const list = document.getElementById('auto-feedback-list');
+            list.innerHTML = '';
+            
+            let pNB = (state.stats.nb.right / state.stats.nb.total) * 100;
+            let pTH = (state.stats.th.right / state.stats.th.total) * 100;
+            let pVD = (state.stats.vd.right / state.stats.vd.total) * 100;
+
+            let fb = [];
+            if (state.totalScore >= 8) fb.push('<li>🌟 <strong>Tuyệt vời!</strong> Em đã nắm rất vững kiến thức bài Tạo bảng.</li>');
+            else if (state.totalScore >= 5) fb.push('<li>👍 <strong>Khá tốt.</strong> Tuy nhiên em cần xem lại một số chi tiết nhỏ.</li>');
+            else fb.push('<li>📚 <strong>Cố gắng lên!</strong> Em cần đọc lại kỹ phần lý thuyết thẻ table nhé.</li>');
+
+            if (pNB === 100) fb.push('<li>✅ Làm đúng 100% câu hỏi Nhận biết (Cơ bản).</li>');
+            else if (pNB < 50) fb.push('<li>⚠️ Cần ôn lại các thẻ cơ bản (table, tr, td, th).</li>');
+
+            if (pVD < 50) fb.push('<li>💡 Chú ý hơn ở phần Vận dụng (Gộp ô rowspan/colspan và đọc code HTML).</li>');
+
+            list.innerHTML = fb.join('');
+        }
+
+        async function getAIFeedback() {
+            const btn = document.getElementById('btn-ai-feedback');
+            const container = document.getElementById('ai-feedback-container');
+            
+            btn.classList.add('hidden');
+            container.classList.remove('hidden');
+            container.innerHTML = '<div class="flex items-center gap-2 ai-loading h-10 rounded-lg w-full"></div><p class="mt-2 text-xs text-center text-purple-400">AI đang phân tích kết quả bài làm...</p>';
+
+            let pNB = state.stats.nb.total ? Math.round((state.stats.nb.right / state.stats.nb.total) * 100) : 0;
+            let pTH = state.stats.th.total ? Math.round((state.stats.th.right / state.stats.th.total) * 100) : 0;
+            let pVD = state.stats.vd.total ? Math.round((state.stats.vd.right / state.stats.vd.total) * 100) : 0;
+
+            const prompt = `Học sinh tên "${state.studentName}" lớp "${state.studentClass}" vừa làm bài kiểm tra Tin học 12 bài "Tạo bảng HTML". Điểm: ${state.totalScore.toFixed(1)}/10. 
+Tỷ lệ làm đúng theo mức độ: Nhận biết ${pNB}%, Thông hiểu ${pTH}%, Vận dụng ${pVD}%.
+Bạn đóng vai cô giáo Đặng Thị Mỹ Hiền (dạy Tin học). Hãy viết 1 đoạn nhận xét ngắn gọn (tối đa 3-4 câu) gửi cho học sinh này, xưng "cô" và gọi "em". Khen ngợi điểm tốt, động viên nhẹ nhàng phần còn yếu. Giọng điệu ấm áp, tâm lý và truyền cảm hứng. Không dùng các ký tự markdown quá phức tạp.`;
+
+            const aiText = await callGeminiAPI(prompt);
+            const formattedText = aiText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+            container.innerHTML = `<i class="fa-solid fa-quote-left text-purple-300 text-2xl absolute top-3 left-3 opacity-40"></i><div class="pl-8 relative z-10 italic">${formattedText}</div>`;
+        }
+
+        async function askAITutor(qId, type) {
+            const btn = document.getElementById(`btn-ai-${qId}`);
+            const container = document.getElementById(`ai-response-${qId}`);
+            
+            btn.classList.add('hidden');
+            container.classList.remove('hidden');
+            container.innerHTML = '<div class="flex items-center gap-2 ai-loading h-16 rounded-lg w-full"></div>';
+
+            const question = questions.find(q => q.id === qId);
+            let prompt = "";
+
+            if (type === 'mcq') {
+                const userAnsIndex = state.answers[qId];
+                const userAnsText = userAnsIndex !== undefined ? question.options[userAnsIndex] : "Chưa trả lời";
+                const correctAnsText = question.options[question.correct];
+                
+                prompt = `Bạn là một gia sư AI môn Tin học. Học sinh vừa trả lời câu trắc nghiệm HTML sau:
+Câu hỏi: ${question.text.replace(/&lt;/g, '<').replace(/&gt;/g, '>')}
+Học sinh chọn: ${userAnsText.replace(/&lt;/g, '<').replace(/&gt;/g, '>')}
+Đáp án đúng là: ${correctAnsText.replace(/&lt;/g, '<').replace(/&gt;/g, '>')}
+
+Hãy giải thích ngắn gọn, dễ hiểu (tối đa 4 câu) cho học sinh lớp 12 tại sao đáp án của em ấy sai (nếu sai) và tại sao đáp án kia lại đúng. Giọng điệu thân thiện, xưng "AI" hoặc "Cô", gọi "em". Đừng nhắc lại câu hỏi dài dòng, đi thẳng vào giải thích cơ chế thẻ HTML.`;
+            } else {
+                let studentAnswersStr = question.statements.map(st => {
+                    let ans = state.answers[st.id] === true ? "Đúng" : (state.answers[st.id] === false ? "Sai" : "Chưa chọn");
+                    let corr = st.correct ? "Đúng" : "Sai";
+                    return `- Ý: ${st.text.replace(/&lt;/g, '<').replace(/&gt;/g, '>')} | Học sinh chọn: ${ans} | Đáp án đúng: ${corr}`;
+                }).join('\n');
+
+                prompt = `Bạn là một gia sư AI môn Tin học. Học sinh vừa làm phần câu hỏi Đúng/Sai về HTML:
+Chủ đề: ${question.text}
+Chi tiết lựa chọn của học sinh:
+${studentAnswersStr}
+
+Hãy viết một đoạn giải thích ngắn gọn (tối đa 4 câu) tổng hợp lại những lỗi sai phổ biến học sinh vừa mắc phải trong các ý trên (nếu có), hoặc củng cố kiến thức chung nếu học sinh làm đúng hết. Giọng điệu thân thiện, xưng "Cô" hoặc "AI", gọi "em".`;
+            }
+
+            const aiText = await callGeminiAPI(prompt);
+            const formattedText = aiText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+            container.innerHTML = `<div class="font-medium mb-1"><i class="fa-solid fa-wand-magic-sparkles text-purple-500 mr-1"></i> AI Giải thích:</div><div class="text-gray-700">${formattedText}</div>`;
+        }
+
+        function backToResults() {
+            document.getElementById('review-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('result-modal').classList.remove('hidden');
+        }
+
+        function showReview() {
+            document.getElementById('result-modal').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('review-screen').classList.remove('hidden');
+            window.scrollTo(0,0);
+
+            renderReview();
+            renderCharts();
+        }
+
+        function renderReview() {
+            const container = document.getElementById('review-container');
+            let html = '';
+
+            questions.forEach(q => {
+                if(q.type === 'mcq') {
+                    let userAns = state.answers[q.id];
+                    let isCorrect = userAns === q.correct;
+                    let borderCol = isCorrect ? 'border-green-500' : 'border-red-500';
+                    let icon = isCorrect ? '<i class="fa-solid fa-check text-green-500 text-xl"></i>' : '<i class="fa-solid fa-xmark text-red-500 text-xl"></i>';
+
+                    html += `
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 ${borderCol} mb-4">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="font-semibold text-gray-800"><span class="text-gray-500 mr-2">${q.title}:</span> ${q.text}</h3>
+                            ${icon}
+                        </div>
+                        <div class="space-y-2 mt-4 text-sm">
+                            ${q.options.map((opt, i) => {
+                                let style = "text-gray-600 border border-gray-100";
+                                if (i === q.correct) style = "bg-green-100 text-green-800 border-green-300 font-bold";
+                                else if (i === userAns && !isCorrect) style = "bg-red-100 text-red-800 border-red-300 line-through";
+                                return `<div class="p-2 rounded-lg ${style}">${String.fromCharCode(65+i)}. ${opt}</div>`;
+                            }).join('')}
+                        </div>
+                        <div class="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-100 text-sm">
+                            <span class="font-bold text-blue-700">Giải thích:</span> <span class="text-blue-900">${q.exp}</span>
+                        </div>
+                        
+                        <!-- AI Tutor Button -->
+                        <div class="mt-4 pt-4 border-t border-gray-100">
+                            <button onclick="askAITutor('${q.id}', 'mcq')" id="btn-ai-${q.id}" class="text-purple-600 hover:text-purple-800 text-sm font-semibold flex items-center gap-2 transition-colors">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Chưa hiểu rõ? Nhờ AI giải thích chi tiết ✨
+                            </button>
+                            <div id="ai-response-${q.id}" class="hidden mt-3 p-4 bg-purple-50 rounded-xl border border-purple-200 text-sm leading-relaxed shadow-inner"></div>
+                        </div>
+                    </div>`;
+                } else {
+                    html += `
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 mb-4">
+                        <h3 class="font-semibold text-gray-800 mb-4"><span class="text-gray-500 mr-2">${q.title}:</span> ${q.text}</h3>
+                        <div class="space-y-3">
+                            ${q.statements.map(st => {
+                                let userAns = state.answers[st.id];
+                                let isCorrect = userAns === st.correct;
+                                let colorClass = isCorrect ? 'text-green-600 bg-green-50 border-green-200' : 'text-red-600 bg-red-50 border-red-200';
+                                let icon = isCorrect ? '<i class="fa-solid fa-check-circle"></i>' : '<i class="fa-solid fa-times-circle"></i>';
+                                let ansText = userAns === true ? 'Đúng' : (userAns === false ? 'Sai' : 'Bỏ qua');
+                                let corrText = st.correct ? 'Đúng' : 'Sai';
+                                
+                                return `
+                                <div class="p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${colorClass}">
+                                    <span class="flex-1">${st.text}</span>
+                                    <div class="flex items-center gap-3 text-sm font-semibold whitespace-nowrap">
+                                        <span>Em chọn: ${ansText}</span>
+                                        <span class="px-2">|</span>
+                                        <span>Đáp án: ${corrText}</span>
+                                        ${icon}
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                        <div class="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-100 text-sm">
+                            <span class="font-bold text-blue-700">Giải thích:</span> <span class="text-blue-900">${q.exp}</span>
+                        </div>
+
+                        <!-- AI Tutor Button -->
+                        <div class="mt-4 pt-4 border-t border-gray-100">
+                            <button onclick="askAITutor('${q.id}', 'tf')" id="btn-ai-${q.id}" class="text-purple-600 hover:text-purple-800 text-sm font-semibold flex items-center gap-2 transition-colors">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Chưa hiểu rõ? Nhờ AI phân tích các lỗi sai ✨
+                            </button>
+                            <div id="ai-response-${q.id}" class="hidden mt-3 p-4 bg-purple-50 rounded-xl border border-purple-200 text-sm leading-relaxed shadow-inner"></div>
+                        </div>
+                    </div>`;
+                }
+            });
+            container.innerHTML = html;
+        }
+
+        function renderCharts() {
+            let pNB = state.stats.nb.total ? Math.round((state.stats.nb.right / state.stats.nb.total) * 100) : 0;
+            let pTH = state.stats.th.total ? Math.round((state.stats.th.right / state.stats.th.total) * 100) : 0;
+            let pVD = state.stats.vd.total ? Math.round((state.stats.vd.right / state.stats.vd.total) * 100) : 0;
+
+            document.getElementById('stat-nb').textContent = `${pNB}%`;
+            document.getElementById('stat-th').textContent = `${pTH}%`;
+            document.getElementById('stat-vd').textContent = `${pVD}%`;
+
+            const ctx = document.getElementById('levelChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Nhận biết', 'Thông hiểu', 'Vận dụng'],
+                    datasets: [{
+                        data: [state.stats.nb.right, state.stats.th.right, state.stats.vd.right],
+                        backgroundColor: ['#3B82F6', '#F59E0B', '#EF4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        // --- 7. TEACHER DASHBOARD (DEMO) ---
+        function showTeacherDashboard() {
+            document.getElementById('result-modal').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('review-screen').classList.add('hidden');
+            document.getElementById('teacher-dashboard').classList.remove('hidden');
+
+            // Inject mock data (Current user)
+            let m = String(Math.floor(state.elapsedSeconds / 60)).padStart(2, '0');
+            let s = String(state.elapsedSeconds % 60).padStart(2, '0');
+            let today = new Date().toLocaleTimeString('vi-VN');
+
+            document.getElementById('dash-avg').textContent = state.totalScore.toFixed(1);
+            
+            document.getElementById('dashboard-table-body').innerHTML = `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-4 text-sm text-gray-500">${today}</td>
+                    <td class="p-4 font-bold text-gray-800">${state.studentName}</td>
+                    <td class="p-4 font-semibold text-gray-600">${state.studentClass}</td>
+                    <td class="p-4 text-center">
+                        <span class="px-3 py-1 rounded-full text-sm font-bold bg-green-100 text-green-800">${state.totalScore.toFixed(1)}</span>
+                    </td>
+                    <td class="p-4 text-center text-sm text-gray-500">TG: ${m}:${s}</td>
+                </tr>
+            `;
+        }
+
+        // --- 8. GOOGLE SHEETS INTEGRATION ---
+        function sendDataToSheets() {
+            // Chuẩn bị dữ liệu gửi đi
+            const payload = {
+                timestamp: new Date().toLocaleString('vi-VN'), // Đổi sang định dạng giờ Việt Nam cho dễ nhìn
+                name: state.studentName,
+                className: state.studentClass,
+                score: state.totalScore,
+                timeSeconds: state.elapsedSeconds,
+                details: JSON.stringify(state.answers)
+            };
+
+            console.log("Dữ liệu chuẩn bị gửi Sheets:", payload);
+            
+            // Do chính sách CORS, gọi API fetch tới Google Apps Script URL
+            fetch(GOOGLE_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors', // Rất quan trọng để không bị lỗi CORS khi gửi từ domain khác
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(() => console.log('Đã gửi dữ liệu thành công lên Google Sheets'))
+              .catch(err => console.error('Lỗi khi gửi dữ liệu:', err));
+        }
+    </script>
+</body>
+</html>
